@@ -5180,3 +5180,11 @@ html.modo-invitado .sidebar { top: var(--invitado-barra); height: calc(100vh - v
 .espera-invitado-acciones button { padding: 0.55rem 1rem; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-weight: 600; cursor: pointer; }
 .espera-invitado-acciones button.secundario { margin-left: auto; }
 .espera-invitado-acciones button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Aviso del plan de la tienda (I10), arriba del inventario. */
+.aviso-plan-tienda { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; padding: 0.9rem 1.2rem; margin-bottom: 1rem; border: 1px solid #fcd34d; border-radius: 14px; background: #fffbeb; color: #78350f; }
+.aviso-plan-tienda > div { flex: 1; min-width: 220px; }
+.aviso-plan-tienda p { margin: 0.2rem 0 0; font-size: 0.92rem; }
+.aviso-plan-boton { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0.5rem 1.1rem; border-radius: 10px; background: #0066ff; color: #fff; font-weight: 700; text-decoration: none; }
+.aviso-plan-boton:hover { background: #0052cc; color: #fff; }
+@media (max-width: 640px) { .aviso-plan-boton { width: 100%; } }

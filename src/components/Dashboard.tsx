@@ -5,6 +5,7 @@ import type { Product } from '../db';
 import logoImg from '../assets/logo.png';
 import { getAllProducts, deleteProduct, addProduct, updateProduct, pauseProduct, resumeProduct, getProductTopSummary, getWalletBalance, getSellerProfileImage, setProductTop, type ProductTopSummary } from '../db';
 import { KPIs } from './KPIs';
+import { AvisoPlanTienda } from './AvisoPlanTienda';
 import { Filters } from './Filters';
 import { InventoryTable } from './InventoryTable';
 import { InventoryGrid } from './InventoryGrid';
@@ -457,6 +458,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ userEmail, userRole, found
             </div>
           </div>
         </header>
+
+        {/* I10: aprobada sin activar, mensualidad impaga, baja en curso o año sin mensualidad por terminar. */}
+        <AvisoPlanTienda />
 
         {error && (
           <div 
