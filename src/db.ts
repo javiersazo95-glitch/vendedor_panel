@@ -236,6 +236,8 @@ export interface ProductTopSummary {
   costoMonedas: number;
   duracionDias: number;
   saldoMonedas: number;
+  incluidosMes?: number;
+  incluidosDisponibles?: number;
 }
 
 export interface WalletBalance {

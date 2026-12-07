@@ -23,7 +23,8 @@ export function TopModal({ product, visible = true, summary, loading, saving, er
   // activos añade una protección para datos históricos donde ese contador quedó
   // desfasado. Con 2 o más Top activos, cualquier nuevo producto se cobra.
   const freeLimit = summary?.cuposGratuitos ?? 2;
-  const free = !wasTop && (summary?.gratuitosDisponibles ?? 0) > 0 && (summary?.activos ?? 0) < freeLimit;
+  const fromPlan = (summary?.incluidosDisponibles ?? 0) > 0;
+  const free = fromPlan || (!wasTop && (summary?.gratuitosDisponibles ?? 0) > 0 && (summary?.activos ?? 0) < freeLimit);
   const effectiveFreeSlots = Math.max(0, Math.min(summary?.gratuitosDisponibles ?? 0, freeLimit - (summary?.activos ?? 0)));
   const cost = summary?.costoMonedas ?? 200;
   const balance = summary?.saldoMonedas ?? 0;
@@ -42,11 +43,11 @@ export function TopModal({ product, visible = true, summary, loading, saving, er
         </div>}
         <div className="top-summary-grid">
           <div><span>Productos Top activos</span><strong>{loading ? '…' : `${summary?.activos ?? 0} de ${summary?.maximo ?? 10}`}</strong><small>Espacios disponibles: {Math.max(0, (summary?.maximo ?? 10) - (summary?.activos ?? 0))}</small></div>
-          <div className="top-cost-card"><span>Costo de esta acción</span><strong>{free ? 'Gratis' : `${cost.toLocaleString('es-CL')} monedas`}</strong><small>{free ? 'Beneficio de primera activación' : '$10.000 CLP por 30 días'}</small></div>
+          <div className="top-cost-card"><span>Costo de esta acción</span><strong>{free ? 'Gratis' : `${cost.toLocaleString('es-CL')} monedas`}</strong><small>{fromPlan ? 'Incluido en tu plan' : free ? 'Beneficio de primera activación' : '$10.000 CLP por 30 días'}</small></div>
           <div><span>Saldo disponible</span><strong>{balance.toLocaleString('es-CL')} monedas</strong><small>{missing > 0 ? `Te faltan ${missing.toLocaleString('es-CL')}` : 'Saldo suficiente para continuar'}</small></div>
           <div className={effectiveFreeSlots === 0 ? 'top-free-exhausted' : ''}><span>{status.state === 'none' ? 'Activaciones gratis disponibles' : 'Beneficio de primera activación'}</span><strong>{status.state === 'none' ? `${effectiveFreeSlots} de ${freeLimit}` : 'No aplica'}</strong><small>{status.state === 'none' ? (effectiveFreeSlots === 0 ? 'Los 2 cupos gratuitos ya fueron utilizados.' : 'Solo aplica a un producto nuevo.') : 'Las renovaciones siempre usan monedas.'}</small></div>
         </div>
-        <div className="top-rules"><strong>Cómo funciona Producto Top</strong><ul><li>Las primeras 2 activaciones de la cuenta son gratuitas.</li><li>Desde el tercer producto y en cada renovación: 200 monedas por 30 días.</li><li>Si renuevas antes de vencer, los 30 días se suman a los restantes.</li></ul></div>
+        <div className="top-rules"><strong>Cómo funciona Producto Top</strong><ul>{(summary?.incluidosMes ?? 0) > 0 && <li>Tu plan: {summary?.incluidosDisponibles} de {summary?.incluidosMes} Top por usar este mes. No se acumulan.</li>}<li>Las primeras 2 activaciones de la cuenta son gratuitas.</li><li>Desde el tercer producto y en cada renovación: 200 monedas por 30 días.</li><li>Si renuevas antes de vencer, los 30 días se suman a los restantes.</li></ul></div>
         {error && <p className="top-error"><AlertCircle size={17} /> {error}</p>}
         {missing > 0 && !loading && <button className="top-insufficient" onClick={onRecharge}><Coins size={18} /> Te faltan {missing.toLocaleString('es-CL')} monedas. Recargar ahora.</button>}
       </div>
