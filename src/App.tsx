@@ -82,8 +82,8 @@ function App() {
     setTerminado({ estado: estado === 'ACTIVO' ? 'FINALIZADO' : 'DESCONOCIDO' });
   };
 
-  const handleLogin = (email: string, role: string, token: string, sellerId: string, founder: boolean, founderUntil: string | null) => {
-    const user: UserSession = { email, role, token, sellerId, founder, founderUntil };
+  const handleLogin = (email: string, role: string, token: string, sellerId: string, founder: boolean, founderUntil: string | null, founderBadge: boolean) => {
+    const user: UserSession = { email, role, token, sellerId, founder, founderUntil, founderBadge };
     setSession(user);
     saveSession(user);
   };
@@ -143,7 +143,7 @@ function App() {
     return (
       <ModoInvitadoMarco token={session.token} invitado={invitado} onCambio={alCambiarAcceso} onSalir={salirDeInvitado}>
         {/* Sin AdhesionContractModal: el contrato lo firma el vendedor; el backend exige que ya este vigente. */}
-        <Dashboard userEmail={session.email} userRole={session.role} founder={false} founderUntil={null} onLogout={salirDeInvitado} />
+        <Dashboard userEmail={session.email} userRole={session.role} founder={false} founderBadge={false} founderUntil={null} onLogout={salirDeInvitado} />
       </ModoInvitadoMarco>
     );
   }
@@ -152,7 +152,7 @@ function App() {
     <>
       {session ? (
         <>
-          <Dashboard userEmail={session.email} userRole={session.role} founder={session.founder === true} founderUntil={session.founderUntil ?? null} onLogout={handleLogout} />
+          <Dashboard userEmail={session.email} userRole={session.role} founder={session.founder === true} founderBadge={session.founderBadge ?? session.founder === true} founderUntil={session.founderUntil ?? null} onLogout={handleLogout} />
           {/* key: si cambia el vendedor en la misma pestaña, se vuelve a consultar su contrato. */}
           <AdhesionContractModal key={session.sellerId} onLogout={handleLogout} />
         </>

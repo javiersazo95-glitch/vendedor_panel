@@ -18,20 +18,23 @@ import { ordenarInventario, type OrdenInventario } from '../utils/inventoryOrder
 import type { GuardiaSalida } from '../utils/guardiaSalida';
 import { DialogoGuardarCambios } from './DialogoGuardarCambios';
 import { BotonSoporte } from './soporte/BotonSoporte';
-import { founderBenefitLabel, founderDaysLeft, founderTooltip } from '../utils/founderBenefit';
+import { founderBadgeLabel, founderDaysLeft, founderTooltip } from '../utils/founderBenefit';
 import { useFlag } from '../remoteConfig/hooks';
 import { useModoInvitado } from '../utils/modoInvitado';
 
 interface DashboardProps {
   userEmail: string;
   userRole: string;
+  /** Marcha blanca vigente (0 %): manda en las calculadoras. */
   founder: boolean;
+  /** Distintivo Fundador (corona): no vence. */
+  founderBadge: boolean;
   /** Fin de la marcha blanca Fundador (ISO-8601); null si el backend no la informa. */
   founderUntil: string | null;
   onLogout: () => void;
 }
 
-export const Dashboard: React.FC<DashboardProps> = ({ userEmail, userRole, founder, founderUntil, onLogout }) => {
+export const Dashboard: React.FC<DashboardProps> = ({ userEmail, userRole, founder, founderBadge, founderUntil, onLogout }) => {
   const [products, setProducts] = useState<Product[]>([]);
   // Visibilidad desde el Mantenedor común (`panel.nav.*` para el menú, `panel.*` para los extras).
   // Sin bootstrap todo vale `true` y el panel se ve como siempre.
@@ -444,11 +447,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ userEmail, userRole, found
               <div className="user-info">
                 <span className="user-name">{userEmail}</span>
                 <span className="user-role">{userRole}</span>
-                {founder ? (
+                {founderBadge ? (
                   // Marcha blanca Fundador: 0 % de tarifa de servicio (1 mes, o 2 si postulo hasta el 10-nov). El contador de dias es
                   // sutil, y en la ultima semana (`is-ending`) sube un poco el tono para que no sorprenda.
                   <span className={`founder-badge-web${founderEnding ? ' is-ending' : ''}`}>
-                    <Crown size={13} className="founder-crown-icon" /> Fundador · {founderBenefitLabel(founderUntil)}
+                    <Crown size={13} className="founder-crown-icon" /> {founderBadgeLabel(founderUntil)}
                     <button type="button" className="founder-info" aria-label="Información sobre Vendedor Fundador">
                       <Info size={13} /><span className="founder-tooltip">{founderTooltip(founderUntil)}</span>
                     </button>

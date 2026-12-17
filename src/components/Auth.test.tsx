@@ -93,8 +93,25 @@ describe('Auth: tienda suspendida (H61)', () => {
 
     ingresar();
 
-    await waitFor(() => expect(onLogin).toHaveBeenCalledWith('vendedor@repuestop.cl', 'Vendedor', 'jwt-activo', '6', true, '2026-12-18T00:00:00Z'));
+    await waitFor(() => expect(onLogin).toHaveBeenCalledWith('vendedor@repuestop.cl', 'Vendedor', 'jwt-activo', '6', true, '2026-12-18T00:00:00Z', true));
     expect(screen.queryByTestId('aviso-tienda-suspendida')).not.toBeInTheDocument();
     expect(revocarSesionVencida).not.toHaveBeenCalled();
+  });
+
+  it('con la marcha blanca terminada conserva la corona y calcula con la tarifa normal', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(respuestaLogin({
+      token: 'jwt-activo',
+      sellerId: 6,
+      usuario: { email: 'vendedor@repuestop.cl' },
+      sellerBlocked: false,
+      founder: false,
+      founderBadge: true,
+      founderUntil: '2026-12-01T00:00:00Z',
+    }));
+    const onLogin = renderAuth();
+
+    ingresar();
+
+    await waitFor(() => expect(onLogin).toHaveBeenCalledWith('vendedor@repuestop.cl', 'Vendedor', 'jwt-activo', '6', false, '2026-12-01T00:00:00Z', true));
   });
 });
