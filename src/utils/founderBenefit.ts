@@ -21,12 +21,16 @@ export function founderDaysLeft(founderUntil: string | null | undefined, now: Da
   return { daysLeft: Math.ceil(remaining / 86_400_000), isExpired: false, endsAt };
 }
 
-/** Texto corto del badge: "Servicio gratis · quedan N días" / "último día" / "Servicio gratis". */
-export function founderBenefitLabel(founderUntil: string | null | undefined, now: Date = new Date()): string {
+/**
+ * Texto del badge: "Fundador · Servicio gratis · quedan N días" / "último día". Terminada la marcha blanca queda
+ * solo "Fundador": el distintivo no vence (17-dic), el servicio gratis si.
+ */
+export function founderBadgeLabel(founderUntil: string | null | undefined, now: Date = new Date()): string {
   const { daysLeft, endsAt, isExpired } = founderDaysLeft(founderUntil, now);
-  if (!endsAt || isExpired) return 'Servicio gratis';
-  if (daysLeft === 1) return 'Servicio gratis · último día';
-  return `Servicio gratis · quedan ${daysLeft} días`;
+  if (isExpired) return 'Fundador';
+  if (!endsAt) return 'Fundador · Servicio gratis';
+  if (daysLeft === 1) return 'Fundador · Servicio gratis · último día';
+  return `Fundador · Servicio gratis · quedan ${daysLeft} días`;
 }
 
 /** Lo que viene despues de la marcha blanca, para decirlo siempre junto al beneficio. */
@@ -44,6 +48,9 @@ export function founderEndsAtLabel(founderUntil: string | null | undefined): str
 /** Tooltip del badge Fundador: que recibe, hasta cuando, que paga igual y que viene despues. */
 export function founderTooltip(founderUntil: string | null | undefined): string {
   const hasta = founderEndsAtLabel(founderUntil);
+  if (founderDaysLeft(founderUntil).isExpired) {
+    return `Tu distintivo de Tienda Fundadora se queda contigo. Tu marcha blanca terminó el ${hasta}: ahora pagas ${standardRateLabel()} + IVA por venta, más Flow ${flowRateLabel()} + IVA.`;
+  }
   // El panel solo conoce el termino: no se dicen meses (1 o 2 segun cuando postulo la tienda).
   const plazo = `marcha blanca${hasta ? ` (hasta ${hasta})` : ''}`;
   return `0% de tarifa de servicio RepuesTop durante tu ${plazo}. Solo pagas Flow ${flowRateLabel()} + IVA. ${founderAfterLabel()}`;
