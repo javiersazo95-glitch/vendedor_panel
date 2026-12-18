@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { usarTasaDeLaTienda } from './utils/pricing';
 import { AdhesionContractModal } from './components/AdhesionContractModal';
 import { Auth } from './components/Auth';
 import { Dashboard } from './components/Dashboard';
@@ -19,6 +20,11 @@ function tomarTicketDeLaUrl(): string | null {
 
 function App() {
   const [session, setSession] = useState<UserSession | null>(() => getStoredSession());
+
+  // La comisión de la tienda con sesión manda en los textos y calculadoras de precios (18-dic).
+  useEffect(() => {
+    usarTasaDeLaTienda(session?.serviceRate ?? null);
+  }, [session?.serviceRate]);
   // Acceso asistido: ticket del hash por canjear, y lo que ve soporte cuando el acceso termina.
   const [ticketInicial] = useState<string | null>(tomarTicketDeLaUrl);
   const ticketUsado = useRef(false);
@@ -82,8 +88,8 @@ function App() {
     setTerminado({ estado: estado === 'ACTIVO' ? 'FINALIZADO' : 'DESCONOCIDO' });
   };
 
-  const handleLogin = (email: string, role: string, token: string, sellerId: string, founder: boolean, founderUntil: string | null, founderBadge: boolean) => {
-    const user: UserSession = { email, role, token, sellerId, founder, founderUntil, founderBadge };
+  const handleLogin = (email: string, role: string, token: string, sellerId: string, founder: boolean, founderUntil: string | null, founderBadge: boolean, serviceRate?: number | null) => {
+    const user: UserSession = { email, role, token, sellerId, founder, founderUntil, founderBadge, serviceRate: serviceRate ?? null };
     setSession(user);
     saveSession(user);
   };

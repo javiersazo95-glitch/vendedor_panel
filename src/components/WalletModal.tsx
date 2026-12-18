@@ -81,7 +81,7 @@ export function WalletModal({ balance, loading, summary, celebrar = false, pendi
             <li>Revisa el costo, tus cupos y tus monedas disponibles.</li>
             <li>Confirma la activación. Si faltan monedas, recarga acá y vuelve a intentarlo.</li>
           </ol>
-          <p className="wallet-note">Las primeras {summary?.cuposGratuitos ?? 2} activaciones son gratis. Luego cada período Top cuesta {costo.toLocaleString('es-CL')} monedas (${(costo * 50).toLocaleString('es-CL')} CLP).</p>
+          <p className="wallet-note">{(summary?.incluidosMes ?? 0) > 0 && <>Tu plan incluye {summary?.incluidosMes} Top al mes. </>}{(summary?.cuposGratuitos ?? 0) > 0 && <>{summary?.cuposGratuitos === 1 ? 'La primera activación es gratis' : `Las primeras ${summary?.cuposGratuitos} activaciones son gratis`}. </>}{(summary?.incluidosMes ?? 0) > 0 || (summary?.cuposGratuitos ?? 0) > 0 ? 'Luego cada' : 'Cada'} período Top cuesta {costo.toLocaleString('es-CL')} monedas (${(costo * 50).toLocaleString('es-CL')} CLP).</p>
         </div>
         <div className="modal-footer top-modal-footer"><button className="btn btn-secondary" onClick={onClose}>Cerrar</button></div>
       </section>

@@ -361,7 +361,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({ products, grupos
                   </td>
                   <td>
                     <span className={`badge ${p.pausado ? 'badge-warning' : 'badge-success'}`}>
-                      {p.pausado ? 'Pausado' : 'Publicado'}
+                      {p.pausado ? (p.pausadoPorPlan ? 'Pausado por tu plan' : 'Pausado') : 'Publicado'}
                     </span>
                     {topLabel(topStatus) && <span className={`top-table-badge ${topStatus.state === 'expired' ? 'expired' : ''}`}><img src={topVentasBadge} alt="Insignia Top Ventas" />{topLabel(topStatus)}</span>}
                   </td>

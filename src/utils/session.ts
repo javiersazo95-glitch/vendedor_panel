@@ -11,6 +11,8 @@ export interface UserSession {
   founderBadge?: boolean;
   /** Fin de la marcha blanca Fundador (ISO-8601). null si el backend no la informa. */
   founderUntil?: string | null;
+  /** Comisión de la tienda fuera de la marcha blanca (la de su plan o la estándar), 0.06 = 6 %. */
+  serviceRate?: number | null;
   /** Acceso asistido: presente solo cuando soporte entra como INVITADO al panel de este vendedor. */
   invitado?: InvitadoSesion;
 }
@@ -33,6 +35,7 @@ function isValidUserSession(value: unknown): value is UserSession {
     (value.founder === undefined || typeof value.founder === 'boolean') &&
     (value.founderBadge === undefined || typeof value.founderBadge === 'boolean') &&
     (value.founderUntil === undefined || value.founderUntil === null || typeof value.founderUntil === 'string') &&
+    (value.serviceRate === undefined || value.serviceRate === null || typeof value.serviceRate === 'number') &&
     (value.invitado === undefined || (isRecord(value.invitado) && typeof value.invitado.accesoId === 'number' && typeof value.invitado.estado === 'string')) &&
     value.email.length > 0 &&
     value.token.length > 0 &&

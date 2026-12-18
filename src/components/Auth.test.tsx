@@ -93,7 +93,7 @@ describe('Auth: tienda suspendida (H61)', () => {
 
     ingresar();
 
-    await waitFor(() => expect(onLogin).toHaveBeenCalledWith('vendedor@repuestop.cl', 'Vendedor', 'jwt-activo', '6', true, '2026-12-18T00:00:00Z', true));
+    await waitFor(() => expect(onLogin).toHaveBeenCalledWith('vendedor@repuestop.cl', 'Vendedor', 'jwt-activo', '6', true, '2026-12-18T00:00:00Z', true, null));
     expect(screen.queryByTestId('aviso-tienda-suspendida')).not.toBeInTheDocument();
     expect(revocarSesionVencida).not.toHaveBeenCalled();
   });
@@ -112,6 +112,6 @@ describe('Auth: tienda suspendida (H61)', () => {
 
     ingresar();
 
-    await waitFor(() => expect(onLogin).toHaveBeenCalledWith('vendedor@repuestop.cl', 'Vendedor', 'jwt-activo', '6', false, '2026-12-01T00:00:00Z', true));
+    await waitFor(() => expect(onLogin).toHaveBeenCalledWith('vendedor@repuestop.cl', 'Vendedor', 'jwt-activo', '6', false, '2026-12-01T00:00:00Z', true, null));
   });
 });

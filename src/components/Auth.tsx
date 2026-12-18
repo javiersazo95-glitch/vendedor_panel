@@ -30,7 +30,7 @@ async function fetchWithTimeout(input: string, init: RequestInit): Promise<Respo
 
 interface AuthProps {
   /** `founderUntil`: fin de la marcha blanca Fundador (ISO-8601) o null si el backend no la trae. */
-  onLogin: (email: string, role: string, token: string, sellerId: string, founder: boolean, founderUntil: string | null, founderBadge: boolean) => void;
+  onLogin: (email: string, role: string, token: string, sellerId: string, founder: boolean, founderUntil: string | null, founderBadge: boolean, serviceRate?: number | null) => void;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -119,6 +119,8 @@ async function procesarRespuestaLogin(response: Response, onLogin: AuthProps['on
     typeof data.founderUntil === 'string' ? data.founderUntil : null,
     // Un backend anterior no manda founderBadge: ahi la corona sigue a la marcha blanca.
     typeof data.founderBadge === 'boolean' ? data.founderBadge : data.founder === true,
+    // Comisión de la tienda (la de su plan); sin ella, los textos usan la estándar.
+    typeof data.serviceRate === 'number' ? data.serviceRate : null,
   );
 }
 

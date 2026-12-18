@@ -44,12 +44,22 @@ export interface TarifasVigentes {
   pasarelaIva: number;
 }
 
+// Comision de la tienda con sesion (la de su plan: 7/6/5 %, o la estandar sin plan), que entrega el login como
+// `serviceRate` (18-dic). Con plan no hay tramos: la misma tasa para cualquier precio, como cobra el backend.
+let tasaDeLaTienda: number | null = null;
+
+/** La fija App al iniciar o recuperar la sesion; null la quita. */
+export function usarTasaDeLaTienda(rate: number | string | null | undefined): void {
+  const n = Number(rate);
+  tasaDeLaTienda = rate == null || rate === '' || !Number.isFinite(n) ? null : n;
+}
+
 export function tarifasVigentes(): TarifasVigentes {
   const p = remoteConfig.parametro;
   return {
-    tasaAlta: p('comision.tasa.alta', STANDARD_APP_RATE_FALLBACK),
-    tasaMedia: p('comision.tasa.media', STANDARD_APP_RATE_FALLBACK),
-    tasaBaja: p('comision.tasa.baja', STANDARD_APP_RATE_FALLBACK),
+    tasaAlta: tasaDeLaTienda ?? p('comision.tasa.alta', STANDARD_APP_RATE_FALLBACK),
+    tasaMedia: tasaDeLaTienda ?? p('comision.tasa.media', STANDARD_APP_RATE_FALLBACK),
+    tasaBaja: tasaDeLaTienda ?? p('comision.tasa.baja', STANDARD_APP_RATE_FALLBACK),
     limiteMedia: p('comision.limite.media', LIMITE_MEDIA_FALLBACK),
     limiteBaja: p('comision.limite.baja', LIMITE_BAJA_FALLBACK),
     tasaFundador: p('comision.fundador.porcentaje', FOUNDER_APP_RATE_FALLBACK),
