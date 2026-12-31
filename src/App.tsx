@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { usarTasaDeLaTienda } from './utils/pricing';
 import { AdhesionContractModal } from './components/AdhesionContractModal';
 import { Auth } from './components/Auth';
 import { Dashboard } from './components/Dashboard';
@@ -19,6 +20,11 @@ function tomarTicketDeLaUrl(): string | null {
 
 function App() {
   const [session, setSession] = useState<UserSession | null>(() => getStoredSession());
+
+  // La comisión de la tienda con sesión manda en los textos y calculadoras de precios (18-dic).
+  useEffect(() => {
+    usarTasaDeLaTienda(session?.serviceRate ?? null);
+  }, [session?.serviceRate]);
   // Acceso asistido: ticket del hash por canjear, y lo que ve soporte cuando el acceso termina.
   const [ticketInicial] = useState<string | null>(tomarTicketDeLaUrl);
   const ticketUsado = useRef(false);
@@ -82,8 +88,8 @@ function App() {
     setTerminado({ estado: estado === 'ACTIVO' ? 'FINALIZADO' : 'DESCONOCIDO' });
   };
 
-  const handleLogin = (email: string, role: string, token: string, sellerId: string, founder: boolean, founderUntil: string | null) => {
-    const user: UserSession = { email, role, token, sellerId, founder, founderUntil };
+  const handleLogin = (email: string, role: string, token: string, sellerId: string, founder: boolean, founderUntil: string | null, founderBadge: boolean, serviceRate?: number | null) => {
+    const user: UserSession = { email, role, token, sellerId, founder, founderUntil, founderBadge, serviceRate: serviceRate ?? null };
     setSession(user);
     saveSession(user);
   };
@@ -143,7 +149,7 @@ function App() {
     return (
       <ModoInvitadoMarco token={session.token} invitado={invitado} onCambio={alCambiarAcceso} onSalir={salirDeInvitado}>
         {/* Sin AdhesionContractModal: el contrato lo firma el vendedor; el backend exige que ya este vigente. */}
-        <Dashboard userEmail={session.email} userRole={session.role} founder={false} founderUntil={null} onLogout={salirDeInvitado} />
+        <Dashboard userEmail={session.email} userRole={session.role} founder={false} founderBadge={false} founderUntil={null} onLogout={salirDeInvitado} />
       </ModoInvitadoMarco>
     );
   }
@@ -152,7 +158,7 @@ function App() {
     <>
       {session ? (
         <>
-          <Dashboard userEmail={session.email} userRole={session.role} founder={session.founder === true} founderUntil={session.founderUntil ?? null} onLogout={handleLogout} />
+          <Dashboard userEmail={session.email} userRole={session.role} founder={session.founder === true} founderBadge={session.founderBadge ?? session.founder === true} founderUntil={session.founderUntil ?? null} onLogout={handleLogout} />
           {/* key: si cambia el vendedor en la misma pestaña, se vuelve a consultar su contrato. */}
           <AdhesionContractModal key={session.sellerId} onLogout={handleLogout} />
         </>

@@ -50,6 +50,8 @@ export interface Product {
   lastUpdated?: string;
   activo?: boolean;
   pausado?: boolean;
+  /** Pausado porque no cabe en su plan (al bajar de plan); vuelve solo al subir. */
+  pausadoPorPlan?: boolean;
   destacado?: boolean;
   topDesde?: string | null;
   topHasta?: string | null;
@@ -183,6 +185,8 @@ interface ProductDto {
   createdAt?: string;
   activo?: boolean;
   pausado?: boolean;
+  /** Pausado porque no cabe en su plan (al bajar de plan); vuelve solo al subir. */
+  pausadoPorPlan?: boolean;
   destacado?: boolean;
   topDesde?: string | null;
   topHasta?: string | null;
@@ -225,6 +229,7 @@ function mapDtoToProduct(dto: ProductDto): Product {
     lastUpdated: dto.updatedAt || dto.createdAt || new Date().toISOString(),
     activo: dto.activo !== false,
     pausado: dto.pausado === true,
+    pausadoPorPlan: dto.pausadoPorPlan === true,
     destacado: dto.destacado === true,
     topDesde: dto.topDesde ?? null,
     topHasta: dto.topHasta ?? null,
@@ -240,6 +245,8 @@ export interface ProductTopSummary {
   costoMonedas: number;
   duracionDias: number;
   saldoMonedas: number;
+  incluidosMes?: number;
+  incluidosDisponibles?: number;
 }
 
 export interface WalletBalance {
