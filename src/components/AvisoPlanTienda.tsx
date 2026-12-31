@@ -4,7 +4,7 @@ import { avisoDePlan, getEstadoPlanTienda, urlMarket, type AvisoPlan } from '../
 
 /**
  * Aviso del plan de la tienda en el panel de inventario (I10): aprobada sin activar, mensualidad impaga,
- * baja en curso, o año sin mensualidad por terminar. Lo que se resuelve en «Mi plan» de la web, así que
+ * baja en curso, o paso al plan Gratis. Lo que se resuelve en «Mi plan» de la web, así que
  * el botón lleva allá; si no se conoce la dirección de la web, se dice dónde entrar. Un fallo al consultar
  * no muestra nada: el panel funciona igual.
  */

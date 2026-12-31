@@ -4,6 +4,7 @@ import { AdhesionContractModal } from './components/AdhesionContractModal';
 import { Auth } from './components/Auth';
 import { Dashboard } from './components/Dashboard';
 import { logout, revocarSesionVencida } from './db';
+import { PanelSegunPlan } from './components/PanelSegunPlan';
 import { ModoInvitadoMarco, PantallaAccesoTerminado } from './components/ModoInvitadoMarco';
 import { VistaEsperaInvitado } from './components/VistaEsperaInvitado';
 import { aInvitadoSesion, canjearTicket, salirDelAcceso, type AccesoDTO } from './utils/accesoAsistidoApi';
@@ -157,11 +158,11 @@ function App() {
   return (
     <>
       {session ? (
-        <>
+        // key: si cambia la tienda en la misma pestaña, se vuelve a consultar su plan y su contrato.
+        <PanelSegunPlan key={session.sellerId} onLogout={handleLogout}>
           <Dashboard userEmail={session.email} userRole={session.role} founder={session.founder === true} founderBadge={session.founderBadge ?? session.founder === true} founderUntil={session.founderUntil ?? null} onLogout={handleLogout} />
-          {/* key: si cambia el vendedor en la misma pestaña, se vuelve a consultar su contrato. */}
-          <AdhesionContractModal key={session.sellerId} onLogout={handleLogout} />
-        </>
+          <AdhesionContractModal onLogout={handleLogout} />
+        </PanelSegunPlan>
       ) : (
         <Auth onLogin={handleLogin} />
       )}

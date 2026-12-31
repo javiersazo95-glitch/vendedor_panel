@@ -40,6 +40,18 @@ export class AccionNoPermitidaInvitadoError extends Error {
   }
 }
 
+/** Se emite cuando el servidor avisa que el plan de la tienda no trae el panel (422; la sesión sigue en pie). */
+export const EVENTO_PLAN_SIN_PANEL = 'repuestop:plan-sin-panel';
+
+async function avisarSiElPlanNoTraePanel(response: Response): Promise<void> {
+  try {
+    const cuerpo = await response.clone().json() as { code?: unknown } | null;
+    if (cuerpo?.code === 'LIMITE_PLAN_TIENDA:panel.acceso') window.dispatchEvent(new Event(EVENTO_PLAN_SIN_PANEL));
+  } catch {
+    // Un 422 sin cuerpo legible es un error de negocio cualquiera: lo muestra quien llamó.
+  }
+}
+
 /** Se emite cuando el acceso asistido ya no esta vigente (vencio o el vendedor lo revoco). */
 export const EVENTO_ACCESO_TERMINADO = 'repuestop:acceso-terminado';
 
@@ -103,6 +115,8 @@ export async function apiFetch(
     }
     throw new SessionExpiredError();
   }
+
+  if (!publico && response.status === 422 && typeof window !== 'undefined') await avisarSiElPlanNoTraePanel(response);
 
   return response;
 }

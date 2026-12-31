@@ -15,27 +15,23 @@ describe('aviso del plan en el panel', () => {
     expect(avisoDePlan({ ...base, pendienteActivacion: true, aprobada: false })).toBeNull();
   });
 
-  it('con la mensualidad impaga dice hasta cuándo puede pagar, o que ya no se ve', () => {
+  it('con la mensualidad impaga dice hasta cuándo puede pagar', () => {
     const conPlazo = avisoDePlan({ ...base, estadoSuscripcion: 'IMPAGA', plazoHasta: '2027-06-08' });
     expect(conPlazo?.texto).toContain('8 de junio de 2027');
     expect(conPlazo?.boton).toBe('Ponerme al día');
-    expect(avisoDePlan({ ...base, estadoSuscripcion: 'IMPAGA' })?.titulo).toBe('Tu tienda dejó de verse en RepuesTop');
+    expect(avisoDePlan({ ...base, estadoSuscripcion: 'IMPAGA' })?.titulo).toBe('Tienes una mensualidad pendiente');
   });
 
   it('la baja en curso manda sobre el resto', () => {
     expect(avisoDePlan({ ...base, estadoSuscripcion: 'IMPAGA', bajaEnCurso: true })?.titulo).toBe('Tu baja está en curso');
   });
 
-  it('una tienda actual ve su año por terminar, el plazo o la tienda oculta, y nada antes de los 60 días', () => {
-    const actual: EstadoPlanDTO = { ...base, modelo: 'LEGADO', finGratis: '2027-01-15' };
-    expect(avisoDePlan(actual)).toBeNull();
-    expect(avisoDePlan({ ...actual, inscripcionAbierta: true })?.titulo).toBe('Tu año sin mensualidad está por terminar');
-    expect(avisoDePlan({ ...actual, inscripcionAbierta: true, plazoSinTarjetaHasta: '2027-01-22' })?.titulo)
-      .toBe('Inscribe tu tarjeta para seguir');
-    expect(avisoDePlan({ ...actual, inscripcionAbierta: true, pendienteActivacion: true })?.texto)
-      .toContain('volver a vender');
-    // Ya inscribió su tarjeta: es una suscripción normal.
-    expect(avisoDePlan({ ...actual, inscripcionAbierta: true, estadoSuscripcion: 'PRUEBA' })).toBeNull();
+  it('una tienda actual ve cuándo pasa al Gratis, y nada si no hay fecha o ya contrató', () => {
+    const actual: EstadoPlanDTO = { ...base, modelo: 'LEGADO', finGratis: '2027-01-30' };
+    expect(avisoDePlan(actual)?.texto).toContain('30 de enero de 2027');
+    expect(avisoDePlan(actual)?.boton).toBe('Ver los planes');
+    expect(avisoDePlan({ ...actual, finGratis: null })).toBeNull();
+    expect(avisoDePlan({ ...actual, estadoSuscripcion: 'PRUEBA' })).toBeNull();
   });
 
   it('las fechas no se corren de día', () => {
