@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Check, CheckCircle2, ChevronDown, ChevronUp, Copy, Globe, PlusCircle, Trash2, X, Image as ImageIcon, Upload } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle2, ChevronDown, ChevronUp, Copy, Globe, Lock, PlusCircle, Trash2, X, Image as ImageIcon, Upload } from 'lucide-react';
 import type { Product } from '../db';
 import { apiFetch } from '../utils/apiFetch';
 import { API_BASE_URL, DEFAULT_PRODUCT_IMAGE_URL, resolveImageUri } from '../utils/imageHelper';
@@ -11,6 +11,7 @@ import { AVISO_USADO_TIENDA, CONDICIONES_PRODUCTO, esUsadoOReacondicionado, type
 import { GARANTIA_MAX, esGarantiaPredefinida, normalizarGarantia } from '../utils/garantia';
 import { MODELS_FALLBACK, PART_BRANDS_FALLBACK, VEHICLE_BRANDS_FALLBACK } from '../remoteConfig/fallbacks';
 import { useCatalogo, useLista } from '../remoteConfig/hooks';
+import { permiteElPlan, planesConPermiso } from '../utils/permisosPlan';
 
 function sanitizeCodeInput(value: string): string {
   return value
@@ -777,6 +778,9 @@ export const ManualUpload: React.FC<ManualUploadProps> = ({
   // se oculta y omite el detalle de compatibilidad (mismo comportamiento que el formulario mobile).
   const [isUniversal, setIsUniversal] = useState(false);
   const [pricingMode, setPricingMode] = useState<'show_price' | 'quote_only'>('show_price');
+  const cotizaSegunPlan = permiteElPlan('cotizaciones.usar');
+  const planQueCotiza = planesConPermiso('cotizaciones.usar')[0]?.nombre;
+  const sinCotizar = planQueCotiza ? `Lo tienes desde el plan ${planQueCotiza}.` : 'Tu plan no lo incluye.';
   const [price, setPrice] = useState<number>(0);
   const [stock, setStock] = useState<number>(1);
   const [requiresChassis, setRequiresChassis] = useState<'false' | 'true'>('false');
@@ -1675,9 +1679,10 @@ export const ManualUpload: React.FC<ManualUploadProps> = ({
                   type="button"
                   className={`manual-radio-card ${pricingMode === 'quote_only' ? 'active' : ''}`}
                   onClick={() => setPricingMode('quote_only')}
+                  disabled={!cotizaSegunPlan}
                 >
-                  <strong>Sólo cotizar</strong>
-                  <span>Los compradores te pedirán una cotización</span>
+                  <strong>{!cotizaSegunPlan && <Lock size={14} aria-hidden="true" />} Sólo cotizar</strong>
+                  <span>{cotizaSegunPlan ? 'Los compradores te pedirán una cotización' : sinCotizar}</span>
                 </button>
               </div>
 
@@ -1967,6 +1972,7 @@ export const ManualUpload: React.FC<ManualUploadProps> = ({
                   <span className="form-label">¿Necesitas el número de chasis para confirmar que le sirve?</span>
                   <span className="manual-field-help">
                     Si eliges "Sí", el precio no se muestra: el comprador te pide cotización con su número de chasis.
+                    {!cotizaSegunPlan && ` ${sinCotizar}`}
                   </span>
                   <div className="manual-chip-row" role="radiogroup" aria-label="¿Necesitas el número de chasis?">
                     <button
@@ -1983,6 +1989,7 @@ export const ManualUpload: React.FC<ManualUploadProps> = ({
                       role="radio"
                       aria-checked={requiresChassis === 'true'}
                       className={`manual-chip ${requiresChassis === 'true' ? 'active' : ''}`}
+                      disabled={!cotizaSegunPlan}
                       onClick={() => { setRequiresChassis('true'); setPricingMode('quote_only'); }}
                     >
                       Sí

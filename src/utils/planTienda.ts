@@ -11,10 +11,8 @@ export interface EstadoPlanDTO {
   estadoSuscripcion?: string | null;
   plazoHasta?: string | null;
   bajaEnCurso: boolean;
-  /** Tiendas actuales: dia en que termina su año sin mensualidad. */
+  /** Tiendas actuales: ultimo dia con sus condiciones anteriores; despues pasan al plan Gratis. */
   finGratis?: string | null;
-  inscripcionAbierta?: boolean;
-  plazoSinTarjetaHasta?: string | null;
 }
 
 export interface AvisoPlan {
@@ -41,22 +39,17 @@ export function avisoDePlan(plan: EstadoPlanDTO | null | undefined): AvisoPlan |
   const impaga = plan.estadoSuscripcion === 'IMPAGA';
   if (impaga) {
     return plan.plazoHasta
-      ? { titulo: 'Tienes una mensualidad pendiente', texto: `Paga hasta el ${fechaLarga(plan.plazoHasta)} para que tu tienda no se oculte.`, boton: 'Ponerme al día' }
-      : { titulo: 'Tu tienda dejó de verse en RepuesTop', texto: 'Tienes una mensualidad pendiente. Ponte al día para volver a vender.', boton: 'Ponerme al día' };
+      ? { titulo: 'Tienes una mensualidad pendiente', texto: `Paga hasta el ${fechaLarga(plan.plazoHasta)} para no pasar al plan Gratis.`, boton: 'Ponerme al día' }
+      : { titulo: 'Tienes una mensualidad pendiente', texto: 'Ponte al día para conservar tu plan.', boton: 'Ponerme al día' };
   }
-  // Tienda actual (año sin mensualidad): por terminar, con plazo para inscribir la tarjeta, u oculta.
+  // Tienda actual: sigue igual hasta esa fecha y después pasa al Gratis, que no trae el panel.
   if (plan.modelo === 'LEGADO') {
     if (!plan.finGratis || plan.estadoSuscripcion) return null;
-    if (plan.pendienteActivacion) {
-      return { titulo: 'Tu tienda dejó de verse en RepuesTop', texto: 'Inscribe tu tarjeta para volver a vender. Los pedidos ya pagados siguen en curso.', boton: 'Inscribir mi tarjeta' };
-    }
-    if (plan.plazoSinTarjetaHasta) {
-      return { titulo: 'Inscribe tu tarjeta para seguir', texto: `Tienes hasta el ${fechaLarga(plan.plazoSinTarjetaHasta)} para inscribirla; después tu tienda se oculta.`, boton: 'Inscribir mi tarjeta' };
-    }
-    if (plan.inscripcionAbierta) {
-      return { titulo: 'Tu año sin mensualidad está por terminar', texto: `Termina el ${fechaLarga(plan.finGratis)}. No pagas implementación.`, boton: 'Inscribir mi tarjeta' };
-    }
-    return null;
+    return {
+      titulo: 'Tu tienda pasa al plan Gratis',
+      texto: `Sigues igual hasta el ${fechaLarga(plan.finGratis)}. Después, este panel viene en los planes pagados.`,
+      boton: 'Ver los planes',
+    };
   }
   if (plan.pendienteActivacion && plan.aprobada) {
     return { titulo: 'Tu tienda aún no se ve en RepuesTop', texto: 'Ya aprobamos tus documentos. Actívala para publicar tus productos y vender.', boton: 'Activar mi tienda' };
