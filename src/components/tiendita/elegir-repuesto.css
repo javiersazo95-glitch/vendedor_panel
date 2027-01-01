@@ -1,0 +1,70 @@
+/* Elegir el repuesto antes de pagar (Market: src/components/tiendita/elegir-uso.css). */
+.eu, .eu * { box-sizing: border-box; }
+.eu { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 26px; min-height: 0; color: #0b1736; text-align: left; }
+.eu button { font: inherit; cursor: pointer; }
+.eu button:focus-visible { outline: 3px solid #ff922b; outline-offset: 2px; }
+.eu-elige { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.eu-elige h3 { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.eu .eu-elige > p { margin: 5px 0 14px; color: #475569; font-size: .94rem; }
+.eu-busca { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border: 1.5px solid #cbd5e1; border-radius: 14px; background: #fff; color: #5b6f8c; }
+.eu-busca:focus-within { border-color: #0F4EC2; }
+.eu-busca input { flex: 1; min-width: 0; min-height: 44px; border: 0; outline: 0; background: none; color: #0b1736; font: inherit; font-size: .96rem; }
+.eu-orden { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.eu .eu-orden button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #eef3fa; color: #334155; font-size: .84rem; font-weight: 650; }
+.eu .eu-orden button[aria-pressed='true'] { background: #0F4EC2; color: #fff; }
+.eu-lista { display: grid; align-content: start; gap: 6px; min-height: 0; padding: 2px; overflow-y: auto; }
+.eu-fila { display: flex; align-items: center; gap: 14px; width: 100%; padding: 9px; border: 2px solid transparent; border-radius: 16px; background: #fff; color: inherit; text-align: left; }
+.eu-fila:hover:not(:disabled) { background: #f6f9fd; }
+.eu .eu-fila.is-elegido { border-color: #0F4EC2; background: #eff5ff; }
+.eu .eu-fila:disabled { cursor: not-allowed; }
+.eu-fila:disabled .eu-foto, .eu-fila:disabled b, .eu-fila:disabled .eu-texto > small { opacity: .55; }
+.eu-foto { position: relative; display: grid; flex: none; place-items: center; width: 74px; height: 74px; border-radius: 12px; background: #f2f5f9; color: #7b8ca6; }
+.eu-foto > img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 5px; border-radius: inherit; object-fit: contain; mix-blend-mode: multiply; }
+.eu-texto { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.eu-texto b { overflow: hidden; font-size: .98rem; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+.eu-texto small { color: #475569; font-size: .82rem; }
+.eu-texto > small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eu-texto em { color: #9a4a06; font-size: .82rem; font-style: normal; font-weight: 650; }
+.eu-texto em.is-ya { color: #0F4EC2; }
+.eu-datos { display: flex; align-items: baseline; gap: 9px; }
+.eu-datos strong { font-size: 1.02rem; font-weight: 800; }
+.eu-fila > i { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border: 2px solid #b9c7da; border-radius: 50%; color: #fff; }
+.eu-fila.is-elegido > i { border-color: #0F4EC2; background: #0F4EC2; }
+.eu-lado { display: flex; flex-direction: column; gap: 14px; align-self: start; padding: 18px; border-radius: 18px; background: #f6f9fd; }
+.eu-asi { color: #475569; font-size: .84rem; font-weight: 650; }
+.eu-vista { display: grid; gap: 12px; padding: 12px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px #dfe7f2; }
+.eu-vista.es-repuesto { box-shadow: 0 0 0 2px #C98A00; }
+.eu-vista .eu-foto { width: 100%; height: 178px; }
+.eu-vista > div { display: grid; justify-items: start; gap: 2px; min-width: 0; }
+.eu-vista b { font-size: 1rem; font-weight: 750; line-height: 1.3; } .eu-vista small { color: #475569; font-size: .84rem; }
+.eu-vista strong { font-size: 1.3rem; font-weight: 800; }
+.eu-casillas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.eu-casillas > * { position: relative; aspect-ratio: 1; border-radius: 14px; }
+.eu-casillas button { padding: 0; border: 0; background: none; box-shadow: 0 0 0 2px #C98A00; }
+.eu-casillas .eu-foto { width: 100%; height: 100%; border-radius: inherit; background: #fff; }
+.eu-casillas .eu-foto > .eu-sello { inset: -7px auto auto -7px; width: 40px; height: 40px; padding: 0; mix-blend-mode: normal; }
+.eu-casillas button > svg { position: absolute; top: -7px; right: -7px; box-sizing: content-box; padding: 4px; border-radius: 50%; background: #0b1736; color: #fff; }
+.eu-vacia { display: grid; place-items: center; border: 2px dashed #b9c7da; color: #5b6f8c; font-size: 1.1rem; font-weight: 750; }
+.eu-total { display: grid; gap: 7px; margin: 0; }
+.eu-total div { display: flex; justify-content: space-between; gap: 12px; color: #334155; font-size: .92rem; }
+.eu-total dd { margin: 0; text-align: right; } .eu-total div:last-child { color: #0b1736; font-size: 1.15rem; font-weight: 800; }
+.eu .eu-seguir { min-height: 50px; font-size: 1rem; padding: 0 18px; border: 0; border-radius: 14px; background: #0F4EC2; color: #fff; font-weight: 750; }
+.eu-lado .eu-seguir:disabled { cursor: not-allowed; opacity: .5; }
+.eu .eu-nota { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; color: #475569; font-size: .9rem; }
+.eu .eu-nota.is-error { color: #b91c1c; } .eu-nota button { padding: 0; border: 0; background: none; color: #0F4EC2; font-weight: 700; text-decoration: underline; }
+.eu-gira { animation: eu-gira 1s linear infinite; } @keyframes eu-gira { to { transform: rotate(360deg); } }
+@media (max-width: 820px) {
+  .eu { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .eu-elige h3 { font-size: 1.25rem; padding-right: 36px; }
+  .eu .eu-orden { flex-wrap: nowrap; gap: 6px; margin: 10px 0; } .eu .eu-orden button { padding: 0 11px; font-size: .8rem; white-space: nowrap; }
+  .eu-total div:not(:last-child) { display: none; }
+  .eu-lado { position: sticky; bottom: 0; z-index: 2; gap: 8px; align-self: end; margin: 0 -4px; padding: 12px; box-shadow: 0 -10px 24px -14px rgba(10, 42, 99, .35); }
+  .eu-vista { grid-template-columns: 96px minmax(0, 1fr); align-items: center; padding: 8px; }
+  .eu-vista .eu-foto { height: 76px; }
+  .eu-vista b { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; } .eu-vista strong { font-size: 1.1rem; }
+  .eu-casillas { grid-template-columns: repeat(3, 66px); }
+  .eu-lista { overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) { .eu-gira { animation: none; } }
+.eu-vista .eu-foto > img.eu-promocionado { inset: 2px auto auto 2px; z-index: 1; width: 84px; height: 84px; padding: 0; mix-blend-mode: normal; }
+@media (max-width: 820px) { .eu-vista .eu-foto > img.eu-promocionado { width: 50px; height: 50px; } }

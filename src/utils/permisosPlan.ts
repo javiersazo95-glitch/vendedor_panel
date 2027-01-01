@@ -14,13 +14,19 @@ let actuales: PermisosPlan | null = null;
 /** Los de la tienda que está en pantalla; null al cerrar sesión. */
 export const recordarPermisosPlan = (permisos: PermisosPlan | null) => { actuales = permisos; };
 
-export async function getPermisosPlan(): Promise<PermisosPlan | null> {
-  const session = getStoredSession();
+/** El permiso de entrar a este panel. El plan Gratis no lo trae. */
+export const PERMISO_PANEL = 'panel.acceso';
+
+/** `tokenDelLogin`: al iniciar sesión se pregunta con el token recién emitido, antes de guardar nada en el navegador. */
+export async function getPermisosPlan(tokenDelLogin?: string): Promise<PermisosPlan | null> {
   // En acceso asistido manda el permiso que dio la tienda.
-  if (!session || esModoInvitado()) return null;
+  if (!tokenDelLogin && esModoInvitado()) return null;
+  const token = tokenDelLogin ?? getStoredSession()?.token;
+  if (!token) return null;
   const response = await apiFetch(`${API_BASE_URL}/api/v1/tienda/permisos`, {
     method: 'GET',
-    headers: { Authorization: `Bearer ${session.token}`, Accept: 'application/json' },
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+    publico: Boolean(tokenDelLogin),
   }, ESPERA_MS);
   if (!response.ok) return null;
   const datos = (await response.json()) as PermisosPlan;

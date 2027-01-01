@@ -26,7 +26,7 @@ function Sonda() {
       <li data-testid="garantias">{garantias.map((g) => g.valor).join('|')}</li>
       <li data-testid="tasa">{tasa}</li>
       <li data-testid="marcas">{marcas.length}</li>
-      <Feature flag="panel.monedero"><li data-testid="monedero">monedero</li></Feature>
+      <Feature flag="panel.tiendita"><li data-testid="tiendita">tiendita</li></Feature>
       <Feature flag="panel.soporte-chat" fallback={false}><li data-testid="soporte">soporte</li></Feature>
     </ul>
   );
@@ -38,7 +38,7 @@ const bootstrap = (): BootstrapDTO => ({
   generadoEn: '2026-10-20T12:00:00Z',
   parametros: { 'comision.tasa.alta': '0.10' },
   parametrosTipos: { 'comision.tasa.alta': 'PERCENT' },
-  flags: { 'panel.nav.historial': false, 'panel.carga-excel-unificada': true, 'panel.monedero': false, 'panel.soporte-chat': true },
+  flags: { 'panel.nav.historial': false, 'panel.carga-excel-unificada': true, 'panel.tiendita': false, 'panel.soporte-chat': true },
   flagsMetadata: {},
   listas: { GARANTIA_PRODUCTO: [{ valor: '1 año', etiqueta: '1 año', descripcion: null, orden: 0, esDefault: true, iconoUrl: null, color: null, metadata: null }] },
   categorias: [],
@@ -66,7 +66,7 @@ describe('hooks de configuración remota: fallbacks', () => {
     expect(screen.getByTestId('garantias')).toHaveTextContent(GARANTIA_OPCIONES_FALLBACK.join('|'));
     expect(screen.getByTestId('tasa')).toHaveTextContent('0.07');
     expect(Number(screen.getByTestId('marcas').textContent)).toBeGreaterThan(200);
-    expect(screen.getByTestId('monedero')).toBeInTheDocument();
+    expect(screen.getByTestId('tiendita')).toBeInTheDocument();
     expect(screen.queryByTestId('soporte')).not.toBeInTheDocument();
   });
 
@@ -76,7 +76,7 @@ describe('hooks de configuración remota: fallbacks', () => {
     await esperar();
     expect(screen.getByTestId('historial')).toHaveTextContent('true');
     expect(screen.getByTestId('tasa')).toHaveTextContent('0.07');
-    expect(screen.getByTestId('monedero')).toBeInTheDocument();
+    expect(screen.getByTestId('tiendita')).toBeInTheDocument();
   });
 
   it('con provider, al llegar el bootstrap cada hook pasa al valor remoto', async () => {
@@ -90,7 +90,7 @@ describe('hooks de configuración remota: fallbacks', () => {
     expect(screen.getByTestId('garantias')).toHaveTextContent('1 año');
     expect(screen.getByTestId('tasa')).toHaveTextContent('0.1');
     expect(screen.getByTestId('marcas')).toHaveTextContent('1');
-    expect(screen.queryByTestId('monedero')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('tiendita')).not.toBeInTheDocument();
     expect(screen.getByTestId('soporte')).toBeInTheDocument();
   });
 
@@ -99,6 +99,6 @@ describe('hooks de configuración remota: fallbacks', () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
     render(<RemoteConfigProvider><Sonda /></RemoteConfigProvider>);
     expect(screen.getByTestId('historial')).toHaveTextContent('false');
-    expect(screen.queryByTestId('monedero')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('tiendita')).not.toBeInTheDocument();
   });
 });

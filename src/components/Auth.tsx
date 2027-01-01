@@ -4,6 +4,8 @@ import { GoogleLogin } from '@react-oauth/google';
 import { API_BASE_URL } from '../utils/imageHelper';
 import { RequestTimeoutError } from '../utils/apiFetch';
 import { revocarSesionVencida } from '../db';
+import { getPermisosPlan, PERMISO_PANEL, permiteElPlan, type PermisosPlan } from '../utils/permisosPlan';
+import { PlanSinPanel } from './PlanSinPanel';
 import loginHero from '../assets/login_hero.png';
 import logoImg from '../assets/logo.png';
 
@@ -51,6 +53,17 @@ class CuentaSuspendidaError extends Error {
     this.name = 'CuentaSuspendidaError';
     this.suspendidaHasta = suspendidaHasta;
     this.puedeApelar = puedeApelar;
+  }
+}
+
+/** La cuenta es correcta, pero su plan (el Gratis) no trae el panel: no se inicia sesión. */
+class PlanSinPanelError extends Error {
+  readonly permisos: PermisosPlan;
+
+  constructor(permisos: PermisosPlan) {
+    super('Tu plan no incluye el panel.');
+    this.name = 'PlanSinPanelError';
+    this.permisos = permisos;
   }
 }
 
@@ -110,6 +123,13 @@ async function procesarRespuestaLogin(response: Response, onLogin: AuthProps['on
     );
   }
 
+  // El plan se revisa antes de guardar la sesión. Si no se puede saber, entra: el servidor igual rechaza lo que el plan no trae.
+  const permisos = await getPermisosPlan(data.token).catch(() => null);
+  if (permisos && !permiteElPlan(PERMISO_PANEL, permisos)) {
+    void revocarSesionVencida(data.token).catch(() => {});
+    throw new PlanSinPanelError(permisos);
+  }
+
   onLogin(
     data.usuario.email,
     'Vendedor',
@@ -129,11 +149,17 @@ export const Auth: React.FC<AuthProps> = ({ onLogin }) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [suspension, setSuspension] = useState<AvisoSuspension | null>(null);
+  const [sinPanel, setSinPanel] = useState<PermisosPlan | null>(null);
   const [loading, setLoading] = useState(false);
 
   const mostrarError = (err: unknown) => {
     if (err instanceof CuentaSuspendidaError) {
       setSuspension({ motivo: err.message, suspendidaHasta: err.suspendidaHasta, puedeApelar: err.puedeApelar });
+      return;
+    }
+    if (err instanceof PlanSinPanelError) {
+      setPassword('');
+      setSinPanel(err.permisos);
       return;
     }
     setError(getErrorMessage(err));
@@ -195,6 +221,14 @@ export const Auth: React.FC<AuthProps> = ({ onLogin }) => {
       setLoading(false);
     }
   };
+
+  if (sinPanel) {
+    return (
+      <PlanSinPanel permisos={sinPanel} alIniciarSesion>
+        <button type="button" className="btn btn-secondary" onClick={() => setSinPanel(null)}>Volver al inicio de sesión</button>
+      </PlanSinPanel>
+    );
+  }
 
   return (
     <div className="auth-page">

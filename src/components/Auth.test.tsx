@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { GoogleOAuthProvider } from '@react-oauth/google';
@@ -8,6 +8,9 @@ import { revocarSesionVencida } from '../db';
 vi.mock('../db', () => ({
   revocarSesionVencida: vi.fn().mockResolvedValue(undefined),
 }));
+
+// `restoreAllMocks` también borra la respuesta de este simulacro: se repone antes de cada prueba.
+beforeEach(() => { vi.mocked(revocarSesionVencida).mockResolvedValue(undefined); });
 
 const respuestaLogin = (cuerpo: Record<string, unknown>) =>
   new Response(JSON.stringify(cuerpo), { status: 200, headers: { 'Content-Type': 'application/json' } });
@@ -113,5 +116,58 @@ describe('Auth: tienda suspendida (H61)', () => {
     ingresar();
 
     await waitFor(() => expect(onLogin).toHaveBeenCalledWith('vendedor@repuestop.cl', 'Vendedor', 'jwt-activo', '6', false, '2026-12-01T00:00:00Z', true, null));
+  });
+});
+
+describe('Auth: plan sin panel', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.mocked(revocarSesionVencida).mockClear();
+    sessionStorage.clear();
+  });
+
+  /** El login es correcto; lo que decide es lo que trae el plan de la tienda. */
+  const servidor = (permisos: () => Response) => vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
+    if (String(url).includes('/tienda/permisos')) return permisos();
+    if (String(url).includes('/config/planes')) return respuestaLogin([] as unknown as Record<string, unknown>);
+    return respuestaLogin({ token: 'jwt-gratis', sellerId: 6, usuario: { email: 'vendedor@repuestop.cl' } });
+  });
+  const plan = (planNombre: string, permitido: boolean) => () => respuestaLogin({
+    planCodigo: planNombre, planNombre, sinRestricciones: false,
+    permisos: [{ clave: 'panel.acceso', nombre: '', descripcion: '', valor: null, permitido, abreEn: permitido ? [] : [{ codigo: 'BASICO', nombre: 'Básico', mensualidad: 9990, valor: 'true' }] }],
+  });
+
+  it('con el plan Gratis no inicia sesión: revoca el token y muestra los planes que sí traen el panel', async () => {
+    const fetchMock = servidor(plan('Gratis', false));
+    const onLogin = renderAuth();
+
+    ingresar();
+
+    const aviso = await screen.findByRole('alert');
+    expect(aviso).toHaveTextContent('Con el plan Gratis no puedes iniciar sesión aquí');
+    expect(aviso).toHaveTextContent('Básico');
+    expect(onLogin).not.toHaveBeenCalled();
+    expect(sessionStorage).toHaveLength(0);
+    expect(revocarSesionVencida).toHaveBeenCalledWith('jwt-gratis');
+    const consulta = fetchMock.mock.calls.find(([url]) => String(url).includes('/tienda/permisos'));
+    expect(new Headers(consulta?.[1]?.headers).get('Authorization')).toBe('Bearer jwt-gratis');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Volver al inicio de sesión' }));
+    expect(screen.getByRole('button', { name: /Ingresar al Panel/i })).toBeEnabled();
+  });
+
+  it('con un plan que trae el panel, entra', async () => {
+    servidor(plan('Básico', true));
+    const onLogin = renderAuth();
+    ingresar();
+    await waitFor(() => expect(onLogin).toHaveBeenCalledTimes(1));
+    expect(revocarSesionVencida).not.toHaveBeenCalled();
+  });
+
+  it('si no se puede saber el plan, no deja afuera a una tienda que paga', async () => {
+    servidor(() => new Response('', { status: 503 }));
+    const onLogin = renderAuth();
+    ingresar();
+    await waitFor(() => expect(onLogin).toHaveBeenCalledTimes(1));
   });
 });

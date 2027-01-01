@@ -65,12 +65,10 @@ npm run preview   # sirve el build de dist/ localmente
 - **Inventario** (`src/components/InventoryTable.tsx`, `src/components/Dashboard.tsx`): listado,
   filtros, pausar/reanudar y eliminar productos. El orden por defecto lo decide
   `src/utils/inventoryOrder.ts` — ver la sección siguiente.
-- **Monedero de Monedas RepuesTop** (`src/components/WalletModal.tsx`): saldo, productos Top
-  vigentes con lo que le queda a cada uno, recarga por Flow (`RechargeModal.tsx`), historial de
-  movimientos (`WalletHistoryModal.tsx`) y la boleta o factura de cada recarga
-  (`DocumentViewerModal.tsx`). Ver la sección siguiente.
+- **Tiendita RepuesTop** (`src/components/tiendita/`): el botón del encabezado abre la misma tienda de
+  promociones y extras del Market. Ver la sección siguiente.
 - **Producto Top** (`src/components/TopModal.tsx`): activar o renovar la insignia Top Ventas de
-  un repuesto por 30 días, con los cupos gratuitos y el costo que informa el backend.
+  un repuesto por 30 días con las promociones del plan o las de regalo. Sin ninguna, lleva a la Tiendita.
 
 ## El orden del Inventario General
 
@@ -100,47 +98,30 @@ página 2 de un grupo largo repite su encabezado en vez de empezar sin decir qu�
 **Última modificación** es la salida para el día de la carga masiva: recién subidas 150 filas, lo
 que el vendedor quiere ver es lo que acaba de subir, no sus productos Top.
 
-## El monedero y la recarga de Monedas
+## Quién entra al panel
 
-El monedero del panel es **el mismo** que el de la app móvil y el del market web, y las tres
-superficies consumen los mismos endpoints. Lo que hay que saber antes de tocarlo:
+El panel viene en los planes con el permiso `panel.acceso`; el Gratis no lo trae. `Auth.tsx` lo revisa con
+`GET /tienda/permisos` **antes de guardar la sesión**: si el plan no lo trae, revoca el token y muestra los planes que sí.
+`PanelSegunPlan.tsx` cubre lo que cambia después, con la sesión ya abierta. Si no se puede saber el plan, se entra: el
+servidor igual rechaza lo que el plan no permite.
 
-- **La recarga se cobra de verdad, por Flow.** `startRecharge()` llama `POST /fichas/recargas`,
-  que crea una intención **PENDIENTE** y devuelve la URL de la pasarela; las Monedas se acreditan
-  **solo cuando el webhook confirma el pago**. El panel no acredita nada y no debe volver a
-  hacerlo: hasta septiembre de 2026 llamaba `POST /fichas/compras` y el backend le creía que el
-  vendedor había pagado.
-- **Los packs y el precio salen del backend** (`GET /fichas/packs`). No hay lista fija en el
-  panel: cuando la había, cambiar un precio obligaba a desplegar las tres plataformas.
-- **El método de pago se elige dentro de Flow**, no antes. El selector que había acá era
-  decoración: ninguna de sus opciones cobraba nada.
-- **El documento tributario se pregunta ANTES de cobrar**, y el RUT de una factura se valida con
-  módulo 11 en el cliente (`src/utils/rut.ts`) y otra vez en el backend. Cortar antes es lo
-  correcto: después de cobrar, una factura que no se puede emitir obliga a devolver la plata.
-  Los datos llegan prellenados desde `GET /fichas/recargas/datos-documento`, que los arma el
-  backend juntando la tienda y el perfil — si cada cliente lo armara por su cuenta, terminarían
-  sugiriendo cosas distintas para el mismo vendedor.
-- **El retorno vuelve al panel gracias a `origen: 'PANEL_VENDEDOR'`.** El backend usa ese valor
-  para mandar la página puente de Flow a la URL del panel (`repuestop.panel.base-url`) en vez de
-  a `repuestop.cl/perfil/anuncios`. **No cambiarlo por `INVENTARIO`**: ese lo usa el market web
-  desde su modal de Producto Top, y compartirlo mandaría al panel a quien nunca salió del sitio
-  web.
-- **Al volver, el parámetro `?recarga=` se limpia de la URL** (`Dashboard.tsx`). Si queda puesto,
-  recargar la página vuelve a celebrar una recarga que ya se celebró.
-- **La boleta o factura se ve desde el detalle de un movimiento del historial**, que es el lugar
-  al que el vendedor vuelve a buscarla. El PDF se baja a un blob antes de mostrarlo; las razones
-  están en `DocumentViewerModal.tsx` y valen igual que en la web.
+## La Tiendita
 
-Para correrlo en local hace falta el backend levantado. Si además está corriendo el market web,
-uno de los dos frontends cae en el 5174 y hay que arrancar el backend con `PANEL_BASE_URL`
-apuntando al puerto del panel, o el retorno de la recarga se va al sitio equivocado.
+Reemplaza a las Monedas, que ya no existen en el panel. Usa los mismos endpoints del Market (`/tiendita/*`, en
+`src/utils/tienditaApi.ts`):
 
-El contexto completo del dominio tributario (los cuatro documentos, quién los emite y por qué)
-vive en `HANDOFF_BOLETAS_Y_RECARGA.md` del repo del backend.
+- **Lo que se vende y su precio salen del backend** (`GET /tiendita/catalogo`). `catalogo.ts` solo pone los textos y la vista
+  previa de lo que se le vende a una tienda: una oferta nueva hay que agregarla ahí y en el Market.
+- **El repuesto se elige antes de pagar**, y también la boleta o factura: el RUT se valida en `src/utils/rut.ts` y otra vez en
+  el backend.
+- **Flow se abre en otra pestaña** y el panel espera la confirmación (`EsperaPago.tsx`). La compra va con
+  `origen: 'PANEL_VENDEDOR'`, así que el backend devuelve esa pestaña al panel (`PANEL_BASE_URL`) con
+  `?tiendita=exitosa|pendiente|rechazada`, y `RegresoFlow.tsx` dice cómo terminó. Un backend sin ese cambio ignora el
+  origen y vuelve al Market.
 
 ## Estructura
 
-- `src/db.ts` — capa de acceso a la API del backend (productos, batch de carga masiva, monedero y recargas).
+- `src/db.ts` — capa de acceso a la API del backend (productos, batch de carga masiva).
 - `src/utils/plantillaMapping.ts` — lógica pura del adaptador (autodetección, mapeo de
   valores, generación del `.xlsx` oficial) y contrato de respaldo de la plantilla.
 - `src/utils/plantillaEsquema.ts` — consumo de `GET /inventario/excel/esquema`, la fuente

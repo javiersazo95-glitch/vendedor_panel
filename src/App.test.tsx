@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import App from './App';
-import { getAllProducts, getWalletBalance, logout, revocarSesionVencida } from './db';
+import { getAllProducts, logout, revocarSesionVencida } from './db';
 import { getStoredSession, saveSession } from './utils/session';
 
 vi.mock('./db', () => ({
@@ -16,7 +16,6 @@ vi.mock('./db', () => ({
   pauseProduct: vi.fn(),
   resumeProduct: vi.fn(),
   getProductTopSummary: vi.fn(),
-  getWalletBalance: vi.fn(),
   // El Dashboard lo llama al montar (avatar del encabezado, 905e1477). Es decorativo: sin foto
   // queda la inicial, asi que el mock devuelve null.
   getSellerProfileImage: vi.fn().mockResolvedValue(null),
@@ -27,11 +26,6 @@ vi.mock('./db', () => ({
   setProductTop: vi.fn(),
   saveProductsBatch: vi.fn(),
   savePreciosStockBatch: vi.fn(),
-  getCoinPacks: vi.fn(),
-  getRechargeDocumentData: vi.fn(),
-  startRecharge: vi.fn(),
-  getRechargeDocumentUrl: vi.fn(),
-  getWalletHistory: vi.fn(),
 }));
 
 /** Al cerrar sesión App vuelve a Auth, que monta GoogleLogin: necesita el mismo proveedor que main.tsx. */
@@ -40,7 +34,6 @@ const renderApp = () => render(<GoogleOAuthProvider clientId="client-id-de-prueb
 describe('App: cierre de sesión (SEC-MARKET-B06)', () => {
   beforeEach(() => {
     vi.mocked(getAllProducts).mockResolvedValue([]);
-    vi.mocked(getWalletBalance).mockResolvedValue({ saldo: 0 });
     vi.mocked(logout).mockResolvedValue(undefined);
     vi.mocked(revocarSesionVencida).mockResolvedValue(undefined);
     saveSession({ email: 'vendedor@repuestop.cl', role: 'Vendedor', token: 'jwt-de-prueba', sellerId: '42' });
@@ -53,7 +46,7 @@ describe('App: cierre de sesión (SEC-MARKET-B06)', () => {
 
   /**
    * El control que faltaba: antes de este arreglo, cerrar sesión sólo borraba el
-   * almacenamiento local y el JWT seguía abriendo inventario y monedero hasta su `exp`.
+   * almacenamiento local y el JWT seguía abriendo el inventario hasta su `exp`.
    */
   it('revoca la sesión en el servidor, no sólo en el navegador', async () => {
     renderApp();
@@ -78,7 +71,6 @@ describe('App: cierre de sesión (SEC-MARKET-B06)', () => {
 describe('App: sesión vencida por TTL (SEC-MARKET-B03)', () => {
   beforeEach(() => {
     vi.mocked(getAllProducts).mockResolvedValue([]);
-    vi.mocked(getWalletBalance).mockResolvedValue({ saldo: 0 });
     vi.mocked(revocarSesionVencida).mockResolvedValue(undefined);
   });
 
@@ -90,7 +82,7 @@ describe('App: sesión vencida por TTL (SEC-MARKET-B03)', () => {
 
   /**
    * El panel daba la sesión por terminada a las 2 h y no le avisaba al servidor: el token seguía
-   * abriendo inventario y monedero hasta su `exp`, que son 8 h deslizantes.
+   * abriendo el inventario hasta su `exp`, que son 8 h deslizantes.
    */
   it('revoca en el servidor el token de la sesión que venció', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });

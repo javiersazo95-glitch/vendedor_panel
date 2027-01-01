@@ -62,7 +62,7 @@
     "panel.nav.historial": true,
     "panel.nav.video-tutorial": true,
     "panel.producto-top": true,
-    "panel.monedero": true,
+    "panel.tiendita": true,
     "panel.soporte-chat": true,
     "global.mantenimiento": false,
     "global.registro-vendedores": true,

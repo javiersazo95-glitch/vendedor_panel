@@ -3,7 +3,7 @@ import { LogOut, History, UploadCloud, Database, Menu, X, Info, Crown, Grid2X2, 
 import { VideoTutorialModal } from './VideoTutorialModal';
 import type { Product } from '../db';
 import logoImg from '../assets/logo.png';
-import { getAllProducts, deleteProduct, addProduct, updateProduct, pauseProduct, resumeProduct, getProductTopSummary, getWalletBalance, getSellerProfileImage, setProductTop, type ProductTopSummary } from '../db';
+import { getAllProducts, deleteProduct, addProduct, updateProduct, pauseProduct, resumeProduct, getProductTopSummary, getSellerProfileImage, setProductTop, type ProductTopSummary } from '../db';
 import { KPIs } from './KPIs';
 import { AvisoPlanTienda } from './AvisoPlanTienda';
 import { Filters } from './Filters';
@@ -12,8 +12,8 @@ import { InventoryGrid } from './InventoryGrid';
 import { ManualUpload } from './ManualUpload';
 import { CargaInventario } from './CargaInventario';
 import { TopModal } from './TopModal';
-import { WalletModal } from './WalletModal';
-import { RepuestopCoin } from './RepuestopCoin';
+import { BotonTiendita, Tiendita } from './tiendita/Tiendita';
+import { leerRegreso, type Categoria } from './tiendita/catalogo';
 import { ordenarInventario, type OrdenInventario } from '../utils/inventoryOrder';
 import type { GuardiaSalida } from '../utils/guardiaSalida';
 import { DialogoGuardarCambios } from './DialogoGuardarCambios';
@@ -42,9 +42,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ userEmail, userRole, found
   const navCargar = useFlag('panel.nav.cargar');
   const navHistorial = useFlag('panel.nav.historial');
   const navVideoTutorial = useFlag('panel.nav.video-tutorial');
-  // Acceso asistido: soporte entra como invitado; no ve monedero, Top, chat de soporte ni cierra la sesion del vendedor.
+  // Acceso asistido: soporte entra como invitado; no ve la Tiendita, Top, chat de soporte ni cierra la sesion del vendedor.
   const invitado = useModoInvitado();
-  const conMonedero = useFlag('panel.monedero') && !invitado.activo;
+  const conTiendita = useFlag('panel.tiendita') && !invitado.activo;
   const conProductoTop = useFlag('panel.producto-top') && !invitado.activo;
   const conSoporteChat = useFlag('panel.soporte-chat') && !invitado.activo;
   // 19-oct: video tutorial para tiendas (menu lateral).
@@ -95,13 +95,18 @@ export const Dashboard: React.FC<DashboardProps> = ({ userEmail, userRole, found
   }, []);
   const menuPlegado = anchoCompleto && !menuEnAncho;
   const [inventoryOrder, setInventoryOrder] = useState<OrdenInventario>('recomendado');
-  const [walletOpen, setWalletOpen] = useState(false);
-  const [walletBalance, setWalletBalance] = useState(0);
-  const [walletLoading, setWalletLoading] = useState(false);
+  /** El pasillo con que se abre la Tiendita; null cerrada. */
+  const [regreso, setRegreso] = useState(() => leerRegreso(window.location.search));
+  const [tiendita, setTiendita] = useState<Categoria | null>(regreso && 'resumen');
+  // Se saca de la dirección apenas se lee: si no, recargar la página repetiría el aviso.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has('tiendita')) return;
+    url.searchParams.delete('tiendita');
+    window.history.replaceState(window.history.state, '', url);
+  }, []);
   const [profileImageUrl, setProfileImageUrl] = useState<string | null>(null);
   const [profileImageFailed, setProfileImageFailed] = useState(false);
-  /** Cómo volvió el vendedor de Flow, si es que volvió de Flow. */
-  const [rechargeReturn, setRechargeReturn] = useState<'exitosa' | 'pendiente' | 'rechazada' | null>(null);
   const [topProduct, setTopProduct] = useState<Product | null>(null);
   const [topSummary, setTopSummary] = useState<ProductTopSummary | null>(null);
   const [topLoading, setTopLoading] = useState(false);
@@ -141,22 +146,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ userEmail, userRole, found
     }
   };
 
-  const refreshWallet = async () => {
-    setWalletLoading(true);
-    try { const result = await getWalletBalance(); setWalletBalance(result.saldo); }
-    catch { /* The Top summary still provides the authoritative balance when available. */ }
-    finally { setWalletLoading(false); }
-  };
-
-  /**
-   * Cupos, costo y máximo de productos Top. El monedero los necesita para decir cuántos Top
-   * quedan y cuánto cuesta el próximo, no solo el modal de la estrella.
-   */
-  const refreshTopSummary = async () => {
-    try { const summary = await getProductTopSummary(); setTopSummary(summary); setWalletBalance(summary.saldoMonedas); }
-    catch { /* Sin resumen el monedero usa los valores por defecto y el saldo que ya tiene. */ }
-  };
-
   useEffect(() => {
     document.documentElement.removeAttribute('data-theme');
     localStorage.removeItem('theme');
@@ -166,45 +155,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ userEmail, userRole, found
     // reviewed exception rather than unnoticed debt (QA-SRC-002).
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchProducts();
-    // El saldo es global de la cuenta y debe cargarse igual que el inventario;
-    // antes el encabezado quedaba en el valor inicial (0) hasta abrir el popup.
-    void refreshWallet();
     void getSellerProfileImage().then((url) => setProfileImageUrl(url));
   }, []);
-
-  /**
-   * El regreso desde Flow.
-   *
-   * El backend termina el pago en una página puente que manda de vuelta acá con `?recarga=`
-   * (`PagoController.paginaPuenteRecarga`). Es un parámetro propio y no el `status=success` del
-   * pago de un pedido, justamente para que volver de otra cosa no abra el monedero.
-   *
-   * El parámetro se limpia de la URL apenas se lee: si queda puesto, recargar la página vuelve a
-   * celebrar una recarga que ya se celebró.
-   */
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const recarga = params.get('recarga');
-    if (recarga !== 'exitosa' && recarga !== 'pendiente' && recarga !== 'rechazada') return;
-    params.delete('recarga');
-    const query = params.toString();
-    window.history.replaceState({}, '', window.location.pathname + (query ? `?${query}` : ''));
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setRechargeReturn(recarga);
-    setWalletOpen(true);
-    // Se releen las dos cosas: el saldo lo movió el webhook, y el resumen de Top lleva su propia
-    // copia del saldo que si no queda vieja.
-    void refreshWallet();
-    void refreshTopSummary();
-  }, []);
-
-  const openWallet = () => { setWalletOpen(true); void refreshWallet(); void refreshTopSummary(); };
 
   const openTop = (product: Product) => {
     // Producto Top apagado desde el Mantenedor: el botón de la fila no abre nada.
     if (!conProductoTop) return;
     setTopProduct(product); setTopError(null); setTopLoading(true);
-    void getProductTopSummary().then((summary) => { setTopSummary(summary); setWalletBalance(summary.saldoMonedas); })
+    void getProductTopSummary().then(setTopSummary)
       .catch((err: unknown) => setTopError(err instanceof Error ? err.message : 'No se pudo consultar productos Top.'))
       .finally(() => setTopLoading(false));
   };
@@ -215,7 +173,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userEmail, userRole, found
     try {
       await setProductTop(topProduct.id, renew);
       setTopProduct(null);
-      await Promise.all([fetchProducts(), refreshWallet()]);
+      await fetchProducts();
     } catch (err) { setTopError(err instanceof Error ? err.message : 'No se pudo actualizar el producto Top.'); }
     finally { setTopSaving(false); }
   };
@@ -432,11 +390,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userEmail, userRole, found
           </div>
 
           <div className="header-actions">
-            {conMonedero && (
-              <button type="button" className="wallet-header-button" onClick={openWallet} aria-label="Abrir monedero RepuesTop">
-                <RepuestopCoin size={42} /><span>{walletLoading ? '…' : walletBalance.toLocaleString('es-CL')}</span><small>monedas</small>
-              </button>
-            )}
+            {conTiendita && <BotonTiendita onClick={() => setTiendita('resumen')} />}
             {/* Profile Avatar Widget */}
             <div className="user-profile">
               <div className="avatar">
@@ -624,7 +578,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userEmail, userRole, found
         founder={founder}
       />
       {conProductoTop && (
-        <TopModal product={topProduct} visible={!walletOpen} summary={topSummary} loading={topLoading} saving={topSaving} error={topError} onClose={() => !topSaving && setTopProduct(null)} onConfirm={handleTopConfirm} onRecharge={openWallet} />
+        <TopModal product={topProduct} summary={topSummary} loading={topLoading} saving={topSaving} error={topError} onClose={() => !topSaving && setTopProduct(null)} onConfirm={handleTopConfirm} onTiendita={conTiendita ? () => { setTopProduct(null); setTiendita('repuesto'); } : undefined} />
       )}
       {salidaPendiente && (
         <DialogoGuardarCambios
@@ -640,17 +594,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ userEmail, userRole, found
       {/* Soporte: en todo el panel, abajo a la derecha. */}
       {conSoporteChat && <BotonSoporte />}
       <VideoTutorialModal isOpen={videoTutorialOpen} onClose={() => setVideoTutorialOpen(false)} />
-      {conMonedero && walletOpen && <WalletModal
-        balance={walletBalance}
-        loading={walletLoading}
-        summary={topSummary}
-        celebrar={rechargeReturn === 'exitosa'}
-        pendiente={rechargeReturn === 'pendiente'}
-        rechazada={rechargeReturn === 'rechazada'}
-        onCelebracionLista={() => setRechargeReturn(null)}
-        onBalance={setWalletBalance}
-        onClose={() => { setWalletOpen(false); setRechargeReturn(null); }}
-      />}
+      {conTiendita && tiendita && <Tiendita categoriaInicial={tiendita} foto={profileImageFailed ? null : profileImageUrl} regreso={regreso} onClose={() => { setTiendita(null); setRegreso(null); }} onComprado={() => void fetchProducts()} />}
     </div>
   );
 };
