@@ -47,7 +47,7 @@ export type EstadoCodigo = 'PENDIENTE' | 'RECONOCIDO' | 'ELEGIR_MARCA' | 'NO_ENC
 export interface BusquedaCodigo {
   estado: EstadoCodigo;
   mensaje: string | null;
-  opciones: { marca: string; nombre: string }[];
+  opciones: { marca: string; nombre: string; conImagen?: boolean | null; codigoMarca?: string }[];
   ficha: FichaCodigo | null;
 }
 
